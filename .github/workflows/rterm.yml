@@ -1,0 +1,76 @@
+name: rterm
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  TARGET: arm-unknown-linux-musleabihf
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xterm icewm xdotool xclip x11-utils fonts-dejavu-core
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - name: Uji dengan xterm dan IceWM di Xvfb
+        run: bash tests/e2e.sh
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add "$TARGET"
+      - run: sudo apt-get update && sudo apt-get install -y qemu-user-static binutils-arm-linux-gnueabihf
+      - run: cargo build --locked --release --target "$TARGET"
+      - name: Verifikasi ARMv6 dan jalankan di QEMU
+        run: |
+          bin=target/$TARGET/release/rterm
+          arm-linux-gnueabihf-readelf -A "$bin" | tee attrs
+          grep -Eq 'Tag_CPU_arch: v6(KZ|K)?$' attrs
+          grep -q 'Tag_FP_arch: VFPv2' attrs
+          qemu-arm-static -cpu arm1176 "$bin" --version
+          mkdir dist
+          cp "$bin" dist/rterm-armv6-musl
+          cp packaging/* dist/
+          cd dist && sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: { name: rterm-armv6-musl, path: dist }
+  # Setiap versi baru di Cargo.toml yang masuk ke main menjadi satu tag dan satu rilis.
+  release:
+    if: github.event_name == 'push'
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: rterm-armv6-musl, path: dist }
+      - run: |
+          tag="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Rilis $tag sudah ada."
+            exit 0
+          fi
+          url="https://github.com/$GH_REPO/releases/download/$tag"
+          cat > notes.md <<EOF
+          Terminal bertab berbasis xterm untuk Raspberry Pi 1 (ARMv6, Alpine armhf, X11).
+          Diuji di CI (x86_64) dan QEMU, **belum** berarti teruji di Pi 1 fisik.
+
+          \`\`\`sh
+          sudo apk add xterm font-dejavu
+          cd /tmp
+          wget $url/rterm-armv6-musl $url/rterm.desktop $url/rterm-48.png $url/SHA256SUMS
+          sha256sum -c SHA256SUMS 2>/dev/null | grep OK
+          sudo install -m755 rterm-armv6-musl /usr/local/bin/rterm
+          sudo install -Dm644 rterm.desktop /usr/share/applications/rterm.desktop
+          sudo install -Dm644 rterm-48.png /usr/share/icons/hicolor/48x48/apps/rterm.png
+          \`\`\`
+          EOF
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "rterm $tag" --notes-file notes.md

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+GenericName=Terminal
+Comment=Terminal bertab berbasis xterm
+Comment[en]=Tabbed terminal built on xterm
+Exec=rterm
+TryExec=rterm
+Icon=rterm
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;xterm;perintah;
+StartupWMClass=Rterm
