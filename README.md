@@ -70,6 +70,6 @@ Keduanya juga berjalan di CI. **Belum diuji di Raspberry Pi 1 fisik.**
 
 ## Rilis
 
-Setiap versi baru di `Cargo.toml` yang masuk ke `main` otomatis menjadi tag dan GitHub Release. Paket Alpine dibuat di
+Versi memakai semver X.Y.Z: Y untuk fitur atau tampilan baru, Z untuk perbaikan bug. Setiap versi baru di `Cargo.toml` yang masuk ke `main` otomatis menjadi tag dan GitHub Release. Paket Alpine dibuat di
 [apkrepo](https://github.com/dev-sutriadi/apkrepo). Pembagian tugas antar-repo:
 [oldraspi-desktop](https://github.com/dev-sutriadi/oldraspi-desktop/blob/main/PROJECT-RESPONSIBILITIES.md).

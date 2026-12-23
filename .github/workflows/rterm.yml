@@ -73,4 +73,4 @@ jobs:
           sudo install -Dm644 rterm-48.png /usr/share/icons/hicolor/48x48/apps/rterm.png
           \`\`\`
           EOF
-          gh release create "$tag" dist/* --prerelease --target "$GITHUB_SHA" --title "rterm $tag" --notes-file notes.md
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "rterm $tag" --notes-file notes.md
