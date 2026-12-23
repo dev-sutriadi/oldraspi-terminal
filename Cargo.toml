@@ -1,0 +1,19 @@
+[package]
+name = "rterm"
+version = "0.1.0"
+edition = "2021"
+description = "Terminal bertab bergaya Windows NT klasik di atas xterm, untuk Raspberry Pi 1 (X11)"
+publish = false
+
+[dependencies]
+ab_glyph = "0.2"
+libc = "0.2"
+memmap2 = "0.9"
+x11rb = { version = "0.13", default-features = false, features = ["resource_manager"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
