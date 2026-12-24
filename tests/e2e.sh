@@ -124,7 +124,7 @@ wait "$rt"; ok "kode keluar 0" test $? = 0
 
 start -T Judul -e sh -c 'echo "$1" >$T/e; exec sleep 1000' x 'a  b'
 ok "-e menjalankan perintah" is e 'a  b'
-ok "-T memberi judul" xdotool search --onlyvisible --name '^Judul - Terminal$'
+ok "-T memberi judul" xdotool search --onlyvisible --name '^Judul - Ruztpi Terminal$'
 xdotool windowquit "$win" 2>/dev/null || xdotool key alt+F4
 ok "tombol tutup jendela" gone "$rt"
 PATH=/nonexistent "$bin" 2>"$T/err"; ok "galat jelas tanpa xterm" grep -q 'apk add xterm' "$T/err"
