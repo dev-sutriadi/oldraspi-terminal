@@ -1,4 +1,4 @@
-# oldraspi-terminal (`rterm`)
+# Ruztpi Terminal (`rterm`)
 
 Terminal bertab bergaya Windows NT klasik untuk Raspberry Pi 1 (ARMv6, Alpine Linux armhf, X11).
 `rterm` hanya menggambar bilah tab dan mengatur jendela; setiap tab berisi satu `xterm` asli (`xterm -into`),

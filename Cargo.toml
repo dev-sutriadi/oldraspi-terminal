@@ -1,6 +1,6 @@
 [package]
 name = "rterm"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Terminal bertab bergaya Windows NT klasik di atas xterm, untuk Raspberry Pi 1 (X11)"
 publish = false
