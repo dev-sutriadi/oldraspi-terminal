@@ -31,7 +31,7 @@ impl Dialog {
         let w = (f.width(text, false) + 68).max(240);
         let r = Rect::new((at.x + (at.w - w) / 2).max(0), (at.y + (at.h - H) / 3).max(0), w, H);
         let win = x.window(x.root, r, EventMask::BUTTON_PRESS | EventMask::KEY_PRESS | EventMask::EXPOSURE, FACE)?;
-        x.set_title(win, "Terminal")?;
+        x.set_title(win, "Ruztpi Terminal")?;
         x.set_atoms(win, x.a._NET_WM_WINDOW_TYPE, &[x.a._NET_WM_WINDOW_TYPE_DIALOG])?;
         x.set_atoms(win, x.a._NET_WM_STATE, &[x.a._NET_WM_STATE_MODAL])?;
         x.set_atoms(win, x.a.WM_PROTOCOLS, &[x.a.WM_DELETE_WINDOW])?;

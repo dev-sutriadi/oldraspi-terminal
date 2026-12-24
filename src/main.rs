@@ -7,6 +7,7 @@ mod bar;
 mod dialog;
 mod draw;
 mod proc;
+mod ruztpi;
 mod x;
 mod xterm;
 
@@ -193,10 +194,10 @@ impl Term {
             | EventMask::BUTTON1_MOTION;
         let win = x.window(x.root, Rect::new(0, 0, size.0, size.1), mask, FACE)?;
         let a = &x.a;
-        x.set_title(win, "Terminal")?;
+        x.set_title(win, "Ruztpi Terminal")?;
         x.set_atoms(win, a.WM_PROTOCOLS, &[a.WM_DELETE_WINDOW])?;
         x.set_cards(win, a._NET_WM_PID, &[std::process::id()])?;
-        x.set_cards(win, a._NET_WM_ICON, &icon())?;
+        x.set_cards(win, a._NET_WM_ICON, &ruztpi::net_wm_icon())?;
         WmHints { input: Some(true), ..Default::default() }.set(&x.conn, win)?;
         let mut t = Term {
             f,
@@ -734,28 +735,13 @@ impl Term {
         self.shown = self.canvas.clone();
         // The bar changes whenever the title does.
         let title = titles[self.active];
-        let full = if title.starts_with("Terminal") { title.into() } else { format!("{title} - Terminal") };
+        let full = if title.starts_with("Ruztpi Terminal") || title.starts_with("Terminal") {
+            title.replacen("Terminal", "Ruztpi Terminal", usize::from(!title.starts_with("Ruztpi")))
+        } else {
+            format!("{title} - Ruztpi Terminal")
+        };
         self.x.set_title(self.win, &full)
     }
-}
-
-/// The terminal picture that rdesk also uses, as _NET_WM_ICON data.
-fn icon() -> Vec<u32> {
-    const ART: [&str; 16] = [
-        "                ", "gggggggggggggggg", "gwwwwwwwwwwwwwc#", "gwbbbbbbbbbcbcc#",
-        "gw############c#", "gw#w##########c#", "gw##w#########c#", "gw###w########c#",
-        "gw##w#########c#", "gw#w##wwww####c#", "gw############c#", "gw############c#",
-        "gcccccccccccccc#", "################", "                ", "                ",
-    ];
-    let color = |b| match b {
-        b'g' => 0xff000000 | SHADOW,
-        b'w' => 0xff000000 | LIGHT,
-        b'c' => 0xff000000 | FACE,
-        b'b' => 0xff000080,
-        b'#' => 0xff000000,
-        _ => 0,
-    };
-    [16, 16].into_iter().chain(ART.iter().flat_map(|r| r.bytes()).map(color)).collect()
 }
 
 #[cfg(test)]
@@ -776,8 +762,4 @@ mod tests {
         assert!(args(&["--nope"]).is_err());
     }
 
-    #[test]
-    fn icon_has_the_promised_size() {
-        assert_eq!(icon().len(), 2 + 16 * 16);
-    }
 }
